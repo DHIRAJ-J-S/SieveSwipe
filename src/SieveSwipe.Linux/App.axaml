@@ -1,0 +1,199 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SieveSwipe.Linux.App"
+             Name="SieveSwipe"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="PageBrush" Color="#FAFAFB" />
+          <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="FrameBrush" Color="#D3D3D6" />
+          <SolidColorBrush x:Key="TextBrush" Color="#2E2E33" />
+          <SolidColorBrush x:Key="FillBrush" Color="#14000000" />
+          <SolidColorBrush x:Key="HoverBrush" Color="#22000000" />
+          <SolidColorBrush x:Key="LineBrush" Color="#14000000" />
+          <SolidColorBrush x:Key="KeepBrush" Color="#1B7F4E" />
+          <SolidColorBrush x:Key="DeleteBrush" Color="#C4382C" />
+          <SolidColorBrush x:Key="SkipBrush" Color="#8F6400" />
+          <BoxShadows x:Key="CardShadow">0 1 3 0 #20000000, 0 2 10 1 #14000000</BoxShadows>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="PageBrush" Color="#222226" />
+          <SolidColorBrush x:Key="CardBrush" Color="#343438" />
+          <SolidColorBrush x:Key="FrameBrush" Color="#454549" />
+          <SolidColorBrush x:Key="TextBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="FillBrush" Color="#1AFFFFFF" />
+          <SolidColorBrush x:Key="HoverBrush" Color="#2BFFFFFF" />
+          <SolidColorBrush x:Key="LineBrush" Color="#1AFFFFFF" />
+          <SolidColorBrush x:Key="KeepBrush" Color="#5CCB93" />
+          <SolidColorBrush x:Key="DeleteBrush" Color="#FF8577" />
+          <SolidColorBrush x:Key="SkipBrush" Color="#F0C34E" />
+          <BoxShadows x:Key="CardShadow">0 1 3 0 #50000000, 0 2 10 1 #30000000</BoxShadows>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+
+      <SolidColorBrush x:Key="AccentFill" Color="#3584E4" />
+      <SolidColorBrush x:Key="KeepFill" Color="#26875A" />
+      <SolidColorBrush x:Key="DeleteFill" Color="#D0453A" />
+      <SolidColorBrush x:Key="SkipFill" Color="#8F6400" />
+
+      <CornerRadius x:Key="ControlCornerRadius">8</CornerRadius>
+      <CornerRadius x:Key="OverlayCornerRadius">12</CornerRadius>
+      <SolidColorBrush x:Key="ComboBoxBackground" Color="Transparent" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="Transparent" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="Transparent" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="Transparent" />
+
+      <StreamGeometry x:Key="IconTrash">M2.5 4.5 H13.5 M6 4 V2.5 H10 V4 M4 4.5 L4.7 13.5 H11.3 L12 4.5 M6.7 7 V11 M9.3 7 V11</StreamGeometry>
+      <StreamGeometry x:Key="IconCheck">M2.5 8.5 L6.2 12.2 L13.5 4.2</StreamGeometry>
+      <StreamGeometry x:Key="IconUp">M8 13.5 V3 M3.5 7.5 L8 3 L12.5 7.5</StreamGeometry>
+      <StreamGeometry x:Key="IconUndo">M6 2.5 L2.5 6 L6 9.5 M3 6 H9.5 A3.75 3.75 0 0 1 9.5 13.5 H6</StreamGeometry>
+      <StreamGeometry x:Key="IconBack">M10 2.5 L4.5 8 L10 13.5</StreamGeometry>
+      <StreamGeometry x:Key="IconOpen">M7 3 H3 V13 H13 V9 M9.5 2.5 H13.5 V6.5 M13 3 L7.5 8.5</StreamGeometry>
+      <StreamGeometry x:Key="IconHome">M2 8 L8 2.5 L14 8 M3.8 6.5 V13.5 H12.2 V6.5</StreamGeometry>
+      <StreamGeometry x:Key="IconEye">M1.5 8 C4 3.5 12 3.5 14.5 8 C12 12.5 4 12.5 1.5 8 M6 8 A2 2 0 1 0 10 8 A2 2 0 1 0 6 8</StreamGeometry>
+      <StreamGeometry x:Key="IconSun">M5 8 A3 3 0 1 0 11 8 A3 3 0 1 0 5 8 M8 1.5 V2.5 M8 13.5 V14.5 M1.5 8 H2.5 M13.5 8 H14.5 M3.4 3.4 L4.1 4.1 M11.9 11.9 L12.6 12.6 M3.4 12.6 L4.1 11.9 M11.9 4.1 L12.6 3.4</StreamGeometry>
+      <StreamGeometry x:Key="IconMoon">M13.5 9.5 A6 6 0 1 1 6.5 2.5 A4.8 4.8 0 0 0 13.5 9.5 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconSystem">M2.5 8 A5.5 5.5 0 1 0 13.5 8 A5.5 5.5 0 1 0 2.5 8 M8 2.5 V13.5 M10 3 V13 M12 4.5 V11.5</StreamGeometry>
+      <StreamGeometry x:Key="IconClose">M4.5 4.5 L11.5 11.5 M11.5 4.5 L4.5 11.5</StreamGeometry>
+      <StreamGeometry x:Key="IconMaximize">M4.5 4.5 H11.5 V11.5 H4.5 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconMinimize">M4.5 11 H11.5</StreamGeometry>
+
+      <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource FillBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="Padding" Value="14,7" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Panel>
+              <Border x:Name="Fill" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" />
+              <Border x:Name="Tint" Background="{DynamicResource HoverBrush}" CornerRadius="{TemplateBinding CornerRadius}" Opacity="0" />
+              <ContentPresenter x:Name="PART_ContentPresenter"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Foreground="{TemplateBinding Foreground}"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+            </Panel>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#Tint"><Setter Property="Opacity" Value="0.5" /></Style>
+        <Style Selector="^:pressed /template/ Border#Tint"><Setter Property="Opacity" Value="1" /></Style>
+        <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.35" /></Style>
+        <Style Selector="^.flat"><Setter Property="Background" Value="Transparent" /></Style>
+        <Style Selector="^.icon">
+          <Setter Property="Width" Value="36" />
+          <Setter Property="Height" Value="34" />
+          <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="^.window">
+          <Setter Property="Width" Value="24" />
+          <Setter Property="Height" Value="24" />
+          <Setter Property="Padding" Value="0" />
+          <Setter Property="CornerRadius" Value="12" />
+        </Style>
+        <Style Selector="^.pill">
+          <Setter Property="CornerRadius" Value="22" />
+          <Setter Property="Padding" Value="30,12" />
+        </Style>
+        <Style Selector="^.accent">
+          <Setter Property="Background" Value="{DynamicResource AccentFill}" />
+          <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="^.destructive">
+          <Setter Property="Background" Value="{DynamicResource DeleteFill}" />
+          <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="^.target">
+          <Setter Property="MinWidth" Value="124" />
+          <Setter Property="Height" Value="48" />
+          <Setter Property="CornerRadius" Value="24" />
+          <Setter Property="Padding" Value="20,0" />
+        </Style>
+      </ControlTheme>
+
+      <ControlTheme x:Key="SwitcherTab" TargetType="RadioButton">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="18,6" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+              <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" />
+            </Border>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover"><Setter Property="Background" Value="{DynamicResource FillBrush}" /></Style>
+        <Style Selector="^:checked"><Setter Property="Background" Value="{DynamicResource HoverBrush}" /></Style>
+      </ControlTheme>
+      <ControlTheme x:Key="FilterChip" TargetType="RadioButton" BasedOn="{StaticResource SwitcherTab}">
+        <Setter Property="Background" Value="{DynamicResource FillBrush}" />
+        <Setter Property="Padding" Value="9,6" />
+        <Setter Property="FontSize" Value="13" />
+        <Style Selector="^:pointerover"><Setter Property="Background" Value="{DynamicResource HoverBrush}" /></Style>
+        <Style Selector="^:checked">
+          <Setter Property="Background" Value="{StaticResource AccentFill}" />
+          <Setter Property="Foreground" Value="White" />
+        </Style>
+      </ControlTheme>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#3584E4" RegionColor="#FAFAFB" />
+        <ColorPaletteResources x:Key="Dark" Accent="#3584E4" RegionColor="#222226" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <Style Selector="Border.list">
+      <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+      <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+      <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
+      <Setter Property="CornerRadius" Value="16" />
+    </Style>
+    <Style Selector="Grid.row">
+      <Setter Property="MinHeight" Value="54" />
+      <Setter Property="Margin" Value="16,0,10,0" />
+    </Style>
+    <Style Selector="Border.separator">
+      <Setter Property="Height" Value="1" />
+      <Setter Property="Background" Value="{DynamicResource LineBrush}" />
+    </Style>
+    <Style Selector="TextBlock.dim"><Setter Property="Opacity" Value="0.65" /></Style>
+    <Style Selector="TextBlock.title">
+      <Setter Property="FontSize" Value="28" />
+      <Setter Property="FontWeight" Value="ExtraBold" />
+    </Style>
+    <Style Selector="Path.ico">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+      <Setter Property="Stroke" Value="{DynamicResource TextBrush}" />
+      <Setter Property="StrokeThickness" Value="1.6" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+    </Style>
+    <Style Selector="Path.keep"><Setter Property="Stroke" Value="{DynamicResource KeepBrush}" /></Style>
+    <Style Selector="Path.delete"><Setter Property="Stroke" Value="{DynamicResource DeleteBrush}" /></Style>
+    <Style Selector="Path.skip"><Setter Property="Stroke" Value="{DynamicResource SkipBrush}" /></Style>
+    <Style Selector="Button.armed Path.ico"><Setter Property="Stroke" Value="White" /></Style>
+    <Style Selector="Button#KeepButton.armed"><Setter Property="Background" Value="{DynamicResource KeepFill}" /></Style>
+    <Style Selector="Button#DeleteButton.armed"><Setter Property="Background" Value="{DynamicResource DeleteFill}" /></Style>
+    <Style Selector="Button#SkipButton.armed"><Setter Property="Background" Value="{DynamicResource SkipFill}" /></Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
+  </Application.Styles>
+</Application>

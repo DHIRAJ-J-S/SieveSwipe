@@ -1,0 +1,74 @@
+<UserControl
+    x:Class="SieveSwipe.Views.SummaryPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="using:SieveSwipe.Core.Models"
+    mc:Ignorable="d">
+
+    <ScrollViewer>
+    <Grid Padding="32">
+        <Border MaxWidth="680"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Padding="36"
+                CornerRadius="8"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1">
+
+            <StackPanel Spacing="24">
+                <StackPanel Spacing="8" HorizontalAlignment="Center">
+                    <TextBlock Text="Done"
+                               Style="{StaticResource TitleLargeTextBlockStyle}"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="{x:Bind ViewModel.Summary.RootFolderPath}"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               TextTrimming="CharacterEllipsis"
+                               HorizontalAlignment="Center" />
+                </StackPanel>
+
+                <TextBlock HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap">
+                    <Run Text="{x:Bind ViewModel.Summary.DeletedCount}" /><Run Text=" deleted (" /><Run Text="{x:Bind ViewModel.Summary.FormattedBytesReclaimed}" /><Run Text="), " /><Run Text="{x:Bind ViewModel.Summary.KeptCount}" /><Run Text=" kept, " /><Run Text="{x:Bind ViewModel.Summary.SkippedCount}" /><Run Text=" skipped" />
+                </TextBlock>
+
+                <Border Visibility="{x:Bind ViewModel.Summary.HasFailures, Converter={StaticResource BoolToVisConverter}}"
+                        Padding="14"
+                        CornerRadius="8"
+                        Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
+                        BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                        BorderThickness="1">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="These files could not be deleted:"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}"
+                                   Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                        <ItemsControl ItemsSource="{x:Bind ViewModel.Summary.Failures}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:FileDeletionFailure">
+                                    <TextBlock Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap">
+                                        <Run Text="{x:Bind FileName}" FontWeight="SemiBold" />
+                                        <Run Text=": " />
+                                        <Run Text="{x:Bind Reason}" />
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Button AutomationProperties.Name="Sort Another Folder" Style="{StaticResource AccentButtonStyle}"
+                        HorizontalAlignment="Center"
+                        Padding="24,10"
+                        Command="{x:Bind ViewModel.SortAnotherFolderCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xED25;" FontSize="16" />
+                        <TextBlock Text="Sort Another Folder" FontWeight="SemiBold" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+    </Grid>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,203 @@
+<UserControl
+    x:Class="SieveSwipe.Views.StartPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:SieveSwipe.ViewModels"
+    xmlns:core="using:SieveSwipe.Core.Services"
+    mc:Ignorable="d">
+
+    <ScrollViewer>
+    <Grid Padding="32,32,32,16" RowSpacing="16" AllowDrop="True" DragOver="DropZone_DragOver" Drop="DropZone_Drop">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Border MaxWidth="620"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Padding="36"
+                CornerRadius="8"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1">
+
+            <StackPanel Spacing="24">
+                <StackPanel Spacing="10" HorizontalAlignment="Center">
+                    <TextBlock Text="SieveSwipe"
+                               Style="{StaticResource TitleLargeTextBlockStyle}"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="Sort the files in a folder one at a time."
+                               Style="{StaticResource BodyTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               MaxWidth="460" />
+                </StackPanel>
+
+                <Border x:Name="DropTargetBorder"
+                        Padding="28,26"
+                        CornerRadius="8"
+                        Background="{ThemeResource LayerFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                        BorderThickness="2">
+                    <StackPanel Spacing="14" HorizontalAlignment="Center">
+                        <FontIcon Glyph="&#xE896;"
+                                  FontSize="30"
+                                  Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                  HorizontalAlignment="Center" />
+                        <TextBlock Text="Drop a folder here"
+                                   Style="{StaticResource SubtitleTextBlockStyle}"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="or choose one from your PC"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   HorizontalAlignment="Center" />
+
+                        <Button AutomationProperties.Name="Choose Folder" Style="{StaticResource AccentButtonStyle}"
+                                HorizontalAlignment="Center"
+                                Padding="22,10"
+                                Margin="0,4,0,0"
+                                Command="{x:Bind ViewModel.PickFolderCommand}"
+                                IsEnabled="{x:Bind ViewModel.IsScanning, Mode=OneWay, Converter={StaticResource BoolInvertConverter}}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xED25;" FontSize="16" />
+                                <TextBlock Text="Choose Folder" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Spacing="8"
+                            Visibility="{x:Bind ViewModel.HasSavedSessions, Mode=OneWay, Converter={StaticResource BoolToVisConverter}}">
+                    <TextBlock Text="Continue sorting" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <ScrollViewer MaxHeight="150">
+                        <ItemsControl ItemsSource="{x:Bind ViewModel.SavedSessions, Mode=OneWay}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="core:SavedSession">
+                                    <Grid ColumnSpacing="4" Margin="0,0,0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button Tag="{x:Bind}" Click="OpenSaved_Click"
+                                                ToolTipService.ToolTip="{x:Bind Folder}"
+                                                AutomationProperties.Name="{x:Bind Folder}"
+                                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                                            <StackPanel>
+                                                <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                                <TextBlock Text="{x:Bind Summary}"
+                                                           Style="{StaticResource CaptionTextBlockStyle}"
+                                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Grid.Column="1" Tag="{x:Bind}" Click="ForgetSaved_Click"
+                                                VerticalAlignment="Stretch"
+                                                ToolTipService.ToolTip="Forget these selections"
+                                                AutomationProperties.Name="Forget these selections">
+                                            <FontIcon Glyph="&#xE711;" FontSize="12" />
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+
+                <StackPanel Spacing="10">
+                    <Border Padding="16,12"
+                            CornerRadius="8"
+                            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="Include subfolders"
+                                           Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                <TextBlock Text="Hidden and system files are skipped"
+                                           Style="{StaticResource CaptionTextBlockStyle}"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <ToggleSwitch AutomationProperties.Name="Include subfolders" Grid.Column="1"
+                                          IsOn="{x:Bind ViewModel.IncludeSubdirectories, Mode=TwoWay}"
+                                          OnContent="On"
+                                          OffContent="Off"
+                                          MinWidth="0" />
+                        </Grid>
+                    </Border>
+
+                    <Grid ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox Grid.Column="0"
+                                  Header="Sort by"
+                                  HorizontalAlignment="Stretch"
+                                  ItemsSource="{x:Bind vm:StartViewModel.SortOrderOptions}"
+                                  SelectedItem="{x:Bind ViewModel.SelectedSortOrderOption, Mode=TwoWay}"
+                                  DisplayMemberPath="Label" />
+                        <ComboBox Grid.Column="1"
+                                  Header="Show"
+                                  HorizontalAlignment="Stretch"
+                                  ItemsSource="{x:Bind vm:StartViewModel.FilterKindOptions}"
+                                  SelectedItem="{x:Bind ViewModel.SelectedFilterKindOption, Mode=TwoWay}"
+                                  DisplayMemberPath="Label" />
+                    </Grid>
+                </StackPanel>
+
+                <Border Visibility="{x:Bind ViewModel.IsScanning, Mode=OneWay, Converter={StaticResource BoolToVisConverter}}"
+                        Padding="16"
+                        CornerRadius="8"
+                        Background="{ThemeResource LayerFillColorAltBrush}">
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ProgressRing Grid.Column="0" IsActive="True" Width="28" Height="28" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Scanning folder..." Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                                <Run Text="{x:Bind ViewModel.ScannedCount, Mode=OneWay}" />
+                                <Run Text="files found" />
+                            </TextBlock>
+                        </StackPanel>
+                        <Button Grid.Column="2" Content="Cancel" Command="{x:Bind ViewModel.CancelScanCommand}" />
+                    </Grid>
+                </Border>
+
+                <InfoBar IsOpen="{x:Bind ViewModel.HasStatusMessage, Mode=OneWay}"
+                         Severity="Informational"
+                         IsClosable="True"
+                         Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" />
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+            <TextBlock Text="Made with ❤️ by"
+                       Style="{StaticResource CaptionTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       VerticalAlignment="Center" />
+            <HyperlinkButton NavigateUri="https://github.com/DHIRAJ-J-S"
+                             AutomationProperties.Name="THE.404GUY on GitHub"
+                             ToolTipService.ToolTip="github.com/DHIRAJ-J-S"
+                             Padding="4,2">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="THE.404GUY" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
+                    <Viewbox Width="14" Height="14">
+                        <PathIcon Data="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
+                    </Viewbox>
+                </StackPanel>
+            </HyperlinkButton>
+        </StackPanel>
+    </Grid>
+    </ScrollViewer>
+</UserControl>

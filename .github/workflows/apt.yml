@@ -1,0 +1,42 @@
+name: Apt repository
+on:
+  release:
+    types: [released]
+  workflow_dispatch:
+concurrency: apt
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Build the repository from the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y -q apt-utils
+          mkdir site && cd site
+          gh release download --pattern sieveswipe_amd64.deb
+          # Versioned, so a cached older file is never mistaken for the new one.
+          mv sieveswipe_amd64.deb "sieveswipe_$(dpkg-deb -f sieveswipe_amd64.deb Version)_amd64.deb"
+          apt-ftparchive packages . > Packages
+          gzip -k Packages
+          apt-ftparchive -o APT::FTPArchive::Release::Origin=SieveSwipe -o APT::FTPArchive::Release::Label=SieveSwipe release . > ../Release
+          mv ../Release .
+          gpg --batch --quiet --import <<< "$APT_SIGNING_KEY"
+          gpg --batch --clearsign -o InRelease Release
+          gpg --batch -abo Release.gpg Release
+          gpg --export > sieveswipe.gpg
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

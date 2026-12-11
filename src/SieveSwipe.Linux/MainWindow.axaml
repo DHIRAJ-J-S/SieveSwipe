@@ -1,0 +1,315 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:SieveSwipe.Linux"
+        xmlns:core="using:SieveSwipe.Core.Services"
+        x:Class="SieveSwipe.Linux.MainWindow"
+        Title="SieveSwipe" Width="1160" Height="740" MinWidth="720" MinHeight="640"
+        Icon="avares://sieveswipe/icon.png"
+        WindowDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        Foreground="{DynamicResource TextBrush}"
+        DragDrop.AllowDrop="True">
+  <Panel>
+    <Border x:Name="Frame" CornerRadius="12" ClipToBounds="True"
+            Background="{DynamicResource PageBrush}" BorderBrush="{DynamicResource FrameBrush}" BorderThickness="1">
+      <Grid RowDefinitions="Auto,*">
+        <Grid x:Name="HeaderBar" Height="50" Background="Transparent" ColumnDefinitions="*,Auto,*">
+          <StackPanel Orientation="Horizontal" Spacing="6" Margin="8,0" VerticalAlignment="Center">
+            <Button x:Name="BackButton" Classes="flat icon" Click="Back_Click" AutomationProperties.Name="Back to sorting" ToolTip.Tip="Back to sorting">
+              <Path Classes="ico" Data="{StaticResource IconBack}" />
+            </Button>
+            <Button x:Name="HomeButton" Classes="flat icon" Click="Home_Click" AutomationProperties.Name="Home" ToolTip.Tip="Home">
+              <Path Classes="ico" Data="{StaticResource IconHome}" />
+            </Button>
+            <Button x:Name="ClearButton" Classes="flat" Content="Clear Selections" Click="Clear_Click" />
+          </StackPanel>
+
+          <StackPanel x:Name="HeaderTitle" Grid.Column="1" VerticalAlignment="Center" MaxWidth="360" Background="Transparent">
+            <TextBlock x:Name="TitleText" FontWeight="Bold" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="ProgressText" Classes="dim" FontSize="12" HorizontalAlignment="Center" />
+          </StackPanel>
+          <Border x:Name="Switcher" Grid.Column="1" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <RadioButton x:Name="DeleteTab" Theme="{StaticResource SwitcherTab}" GroupName="tabs" IsCheckedChanged="Tab_Changed" />
+              <RadioButton x:Name="SkipTab" Theme="{StaticResource SwitcherTab}" GroupName="tabs" IsCheckedChanged="Tab_Changed" />
+              <RadioButton x:Name="KeepTab" Theme="{StaticResource SwitcherTab}" GroupName="tabs" IsCheckedChanged="Tab_Changed" />
+            </StackPanel>
+          </Border>
+
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" Margin="10,0" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <Button x:Name="ReviewButton" Content="Review" Click="Review_Click" />
+            <Button x:Name="ThemeButton" Classes="flat icon" Click="Theme_Click"><Path Classes="ico" /></Button>
+            <Button Classes="window" Click="Minimize_Click" AutomationProperties.Name="Minimize"><Path Classes="ico" Data="{StaticResource IconMinimize}" /></Button>
+            <Button Classes="window" Click="Maximize_Click" AutomationProperties.Name="Maximize"><Path Classes="ico" Data="{StaticResource IconMaximize}" /></Button>
+            <Button Classes="window" Click="Close_Click" AutomationProperties.Name="Close"><Path Classes="ico" Data="{StaticResource IconClose}" /></Button>
+          </StackPanel>
+        </Grid>
+
+        <Panel Grid.Row="1">
+          <Grid x:Name="StartPage" RowDefinitions="*,Auto" Margin="24,0,24,14">
+            <ScrollViewer>
+            <StackPanel Width="440" VerticalAlignment="Center" Spacing="28">
+              <StackPanel Spacing="8">
+                <Image Source="avares://sieveswipe/icon.png" Width="128" Height="128" />
+                <TextBlock Classes="title" Text="SieveSwipe" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                <TextBlock Text="Sort the files in a folder one at a time." HorizontalAlignment="Center" />
+              </StackPanel>
+              <StackPanel Spacing="10">
+                <Button x:Name="ChooseButton" Classes="pill accent" Content="Choose Folder" HorizontalAlignment="Center" Click="Choose_Click" />
+                <TextBlock Classes="dim" FontSize="13" Text="or drop one anywhere in this window" HorizontalAlignment="Center" />
+                <TextBlock x:Name="StatusText" IsVisible="False" TextWrapping="Wrap" TextAlignment="Center" />
+                <Button x:Name="CancelScanButton" IsVisible="False" Content="Cancel" HorizontalAlignment="Center" Click="CancelScan_Click" />
+              </StackPanel>
+              <StackPanel x:Name="SavedPanel" Spacing="8">
+                <TextBlock Text="Continue sorting" FontWeight="SemiBold" />
+                <Border Classes="list" Padding="6">
+                  <ScrollViewer MaxHeight="170">
+                    <ItemsControl x:Name="SavedList">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="core:SavedSession">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <Button Classes="flat" Height="54" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="OpenSaved_Click" AutomationProperties.Name="{Binding Folder}">
+                              <StackPanel>
+                                <TextBlock Text="{Binding Folder}" FontWeight="SemiBold" TextTrimming="PrefixCharacterEllipsis" MaxWidth="350" HorizontalAlignment="Left" />
+                                <TextBlock Classes="dim" FontSize="12" Text="{Binding Summary}" />
+                              </StackPanel>
+                            </Button>
+                            <Button Grid.Column="1" Classes="flat icon" VerticalAlignment="Center" Click="RemoveSaved_Click" AutomationProperties.Name="Forget these selections" ToolTip.Tip="Forget these selections">
+                              <Path Classes="ico" Data="{StaticResource IconClose}" />
+                            </Button>
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </Border>
+              </StackPanel>
+              <Border Classes="list">
+                <StackPanel>
+                  <Grid Classes="row" ColumnDefinitions="*,Auto">
+                    <TextBlock Text="Sort by" VerticalAlignment="Center" />
+                    <ComboBox x:Name="StartSort" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="Sort by" />
+                  </Grid>
+                  <Border Classes="separator" />
+                  <Grid Classes="row" ColumnDefinitions="*,Auto">
+                    <TextBlock Text="Show" VerticalAlignment="Center" />
+                    <ComboBox x:Name="StartFilter" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="Show" />
+                  </Grid>
+                  <Border Classes="separator" />
+                  <Grid Classes="row" ColumnDefinitions="*,Auto" MinHeight="62">
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="Include subfolders" />
+                      <TextBlock Classes="dim" FontSize="12" Text="Hidden files are skipped" />
+                    </StackPanel>
+                    <ToggleSwitch x:Name="SubfoldersSwitch" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center" AutomationProperties.Name="Include subfolders" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            </ScrollViewer>
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
+              <TextBlock Classes="dim" FontSize="12" Text="Made with" VerticalAlignment="Center" />
+              <PathIcon Width="12" Height="12" Foreground="#E0245E" AutomationProperties.Name="love"
+                        Data="M8 15 L7 14 C3 10.3 0 7.6 0 4.5 C0 2 2 0 4.4 0 C5.8 0 7.1 .7 8 1.7 C8.9 .7 10.2 0 11.6 0 C14 0 16 2 16 4.5 C16 7.6 13 10.3 9 14 Z" />
+              <TextBlock Classes="dim" FontSize="12" Text="by" VerticalAlignment="Center" />
+              <HyperlinkButton NavigateUri="https://github.com/DHIRAJ-J-S" Padding="4,2" AutomationProperties.Name="THE.404GUY on GitHub">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="THE.404GUY" FontSize="12" VerticalAlignment="Center" />
+                  <PathIcon Width="14" Height="14" Data="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
+                </StackPanel>
+              </HyperlinkButton>
+            </StackPanel>
+          </Grid>
+
+          <DockPanel x:Name="DeckPage" IsVisible="False">
+            <Border DockPanel.Dock="Top" Classes="list" Margin="16,6,16,0" ClipToBounds="True">
+              <StackPanel>
+                <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8" Margin="10">
+                  <ComboBox x:Name="DeckSort" MinWidth="130" VerticalAlignment="Top" AutomationProperties.Name="Sort by" ToolTip.Tip="Sort by" SelectionChanged="DeckSort_Changed" DropDownClosed="DeckSort_Closed" />
+                  <Button Grid.Column="1" x:Name="ExtensionsButton" VerticalAlignment="Top">
+                    <Button.Flyout>
+                      <Flyout Placement="BottomEdgeAlignedLeft">
+                        <StackPanel Width="220" Spacing="6">
+                          <ScrollViewer MaxHeight="260"><StackPanel x:Name="Extensions" /></ScrollViewer>
+                          <Button x:Name="ClearExtensionsButton" Classes="flat" Content="Clear" HorizontalAlignment="Stretch" Click="ClearExtensions_Click" />
+                        </StackPanel>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                  <WrapPanel Grid.Column="2" x:Name="FilterChips" ItemSpacing="4" LineSpacing="6" VerticalAlignment="Center" />
+                </Grid>
+                <ProgressBar x:Name="DeckProgress" MinHeight="3" Height="3" AutomationProperties.Name="Files sorted" />
+              </StackPanel>
+            </Border>
+          <Grid RowDefinitions="*,Auto" Margin="16,14,16,16">
+            <Border x:Name="Behind2" Classes="card" Margin="36,0,36,0" Opacity="0.55" />
+            <Border x:Name="Behind1" Classes="card" Margin="18,0,18,12" Opacity="0.8">
+              <TextBlock x:Name="NextNameText" Margin="22,18" Opacity="0.6" FontWeight="SemiBold" VerticalAlignment="Top" TextTrimming="CharacterEllipsis" />
+            </Border>
+            <Border x:Name="Card" Classes="card" Margin="0,0,0,24" ZIndex="1">
+              <Border CornerRadius="16" ClipToBounds="True">
+                <Panel>
+                  <Grid x:Name="CardBody" RowDefinitions="*,Auto,Auto" Background="Transparent">
+                    <ContentControl x:Name="PreviewHost" Margin="22,22,22,12" ClipToBounds="True" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                    <Border Grid.Row="1" Classes="separator" />
+                    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="22,14,16,16">
+                      <StackPanel Spacing="3">
+                        <TextBlock x:Name="FileNameText" FontSize="17" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="FileInfoText" Classes="dim" FontSize="13" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Classes="flat icon" Click="Peek_Click" AutomationProperties.Name="Large preview" ToolTip.Tip="Large preview (Space)"><Path Classes="ico" Data="{StaticResource IconEye}" /></Button>
+                        <Button Classes="flat icon" Click="OpenCurrent_Click" AutomationProperties.Name="Open file" ToolTip.Tip="Open file"><Path Classes="ico" Data="{StaticResource IconOpen}" /></Button>
+                      </StackPanel>
+                    </Grid>
+                  </Grid>
+                  <StackPanel x:Name="FilterEmpty" IsVisible="False" Spacing="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="No files left in this filter" FontSize="18" FontWeight="Bold" />
+                    <TextBlock Text="Pick another filter or review what you have sorted." Classes="dim" />
+                    <Button Classes="pill" Content="Show All Files" HorizontalAlignment="Center" Click="ShowAll_Click" />
+                    <Button Classes="flat" Content="Review" HorizontalAlignment="Center" Click="Review_Click" />
+                  </StackPanel>
+                </Panel>
+              </Border>
+            </Border>
+
+            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12" Margin="0,16,0,0">
+              <Button x:Name="DeleteButton" Classes="target" Click="Delete_Click" AutomationProperties.Name="Delete" ToolTip.Tip="Delete (Left arrow)">
+                <StackPanel Orientation="Horizontal" Spacing="9">
+                  <Path Classes="ico delete" Data="{StaticResource IconTrash}" VerticalAlignment="Center" />
+                  <TextBlock x:Name="DeleteCountText" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  <TextBlock x:Name="DeleteSizeText" Classes="dim" FontSize="12" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button x:Name="UndoButton" Classes="target" Click="Undo_Click" AutomationProperties.Name="Undo" ToolTip.Tip="Undo (Ctrl+Z)">
+                <StackPanel Orientation="Horizontal" Spacing="9">
+                  <Path Classes="ico " Data="{StaticResource IconUndo}" VerticalAlignment="Center" />
+                  <TextBlock Text="Undo" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button x:Name="SkipButton" Classes="target" Click="Skip_Click" AutomationProperties.Name="Skip" ToolTip.Tip="Skip (Up arrow)">
+                <StackPanel Orientation="Horizontal" Spacing="9">
+                  <Path Classes="ico skip" Data="{StaticResource IconUp}" VerticalAlignment="Center" />
+                  <TextBlock x:Name="SkipCountText" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button x:Name="KeepButton" Classes="target" Click="Keep_Click" AutomationProperties.Name="Keep" ToolTip.Tip="Keep (Right arrow)">
+                <StackPanel Orientation="Horizontal" Spacing="9">
+                  <Path Classes="ico keep" Data="{StaticResource IconCheck}" VerticalAlignment="Center" />
+                  <TextBlock x:Name="KeepCountText" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  <TextBlock x:Name="KeepSizeText" Classes="dim" FontSize="12" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+          </DockPanel>
+
+          <Grid x:Name="ReviewPage" IsVisible="False" RowDefinitions="Auto,*,Auto" RowSpacing="14" Margin="24,10,24,18" MaxWidth="760">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" MinHeight="34">
+              <TextBlock x:Name="ReviewText" Classes="dim" VerticalAlignment="Center" />
+              <StackPanel x:Name="SelectButtons" Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                <Button Classes="flat" Content="Select All" Click="SelectAll_Click" />
+                <Button Classes="flat" Content="Select None" Click="UnselectAll_Click" />
+              </StackPanel>
+            </Grid>
+            <Border x:Name="ReviewCard" Grid.Row="1" Classes="list" VerticalAlignment="Top">
+              <ListBox x:Name="ReviewList" SelectionChanged="ReviewList_SelectionChanged" Background="Transparent" CornerRadius="12">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="local:ReviewRow">
+                    <StackPanel Background="Transparent" Tapped="Row_Tapped">
+                      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" Margin="16,8,10,8" MinHeight="40">
+                        <CheckBox IsVisible="{Binding InDelete}" IsChecked="{Binding Ticked}" MinWidth="0" Click="Tick_Click" AutomationProperties.Name="{Binding Item.FileName}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Item.FileName}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="dim" FontSize="12" Text="{Binding Item.RelativePath}" IsVisible="{Binding InSubfolder}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Classes="dim" Text="{Binding Item.FormattedSize}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                          <Button Classes="flat icon" Click="OpenRow_Click" AutomationProperties.Name="Preview" ToolTip.Tip="Preview"><Path Classes="ico" Data="{StaticResource IconEye}" /></Button>
+                          <Button Classes="flat icon" Tag="Delete" Click="Move_Click" IsVisible="{Binding !InDelete}" AutomationProperties.Name="Move to Delete" ToolTip.Tip="Move to Delete"><Path Classes="ico delete" Data="{StaticResource IconTrash}" /></Button>
+                          <Button Classes="flat icon" Tag="Skip" Click="Move_Click" IsVisible="{Binding !InSkip}" AutomationProperties.Name="Move to Skip" ToolTip.Tip="Move to Skip"><Path Classes="ico skip" Data="{StaticResource IconUp}" /></Button>
+                          <Button Classes="flat icon" Tag="Keep" Click="Move_Click" IsVisible="{Binding !InKeep}" AutomationProperties.Name="Move to Keep" ToolTip.Tip="Move to Keep"><Path Classes="ico keep" Data="{StaticResource IconCheck}" /></Button>
+                        </StackPanel>
+                      </Grid>
+                      <Border Classes="separator" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Border>
+            <TextBlock x:Name="ReviewEmpty" Grid.Row="1" Classes="dim" Text="No files here" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <StackPanel Grid.Row="2" Spacing="12">
+              <TextBlock x:Name="DeleteProgressText" IsVisible="False" Classes="dim" TextTrimming="CharacterEllipsis" />
+              <ProgressBar x:Name="DeleteProgress" IsVisible="False" />
+              <Button x:Name="ConfirmButton" Classes="pill" HorizontalAlignment="Center" Click="Confirm_Click" />
+            </StackPanel>
+          </Grid>
+
+          <StackPanel x:Name="SummaryPage" IsVisible="False" Width="480" VerticalAlignment="Center" Spacing="24">
+            <Border Width="96" Height="96" CornerRadius="48" Background="{DynamicResource FillBrush}">
+              <Viewbox Width="44" Height="44"><Path Classes="ico keep" Data="{StaticResource IconCheck}" /></Viewbox>
+            </Border>
+            <StackPanel Spacing="8">
+              <TextBlock Classes="title" Text="Done" HorizontalAlignment="Center" />
+              <TextBlock x:Name="SummaryFolder" Classes="dim" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <TextBlock x:Name="SummaryText" TextAlignment="Center" TextWrapping="Wrap" />
+            </StackPanel>
+            <Border x:Name="FailurePanel" Classes="list" Padding="18,14">
+              <StackPanel Spacing="8">
+                <TextBlock Text="These files could not be deleted:" FontWeight="SemiBold" Foreground="{DynamicResource DeleteBrush}" />
+                <ScrollViewer MaxHeight="200"><TextBlock x:Name="FailureText" FontSize="13" TextWrapping="Wrap" /></ScrollViewer>
+              </StackPanel>
+            </Border>
+            <Button Classes="pill accent" Content="Sort Another Folder" HorizontalAlignment="Center" Click="Again_Click" />
+          </StackPanel>
+
+          <Grid x:Name="Peek" IsVisible="False" RowDefinitions="Auto,*" Background="{DynamicResource PageBrush}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="24,6,16,12">
+              <StackPanel Spacing="3">
+                <TextBlock x:Name="PeekName" FontSize="17" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="PeekInfo" Classes="dim" FontSize="13" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Button Content="Open" Click="OpenCurrent_Click" />
+                <Button Content="Close Preview" Click="ClosePeek_Click" />
+              </StackPanel>
+            </Grid>
+            <Border Grid.Row="1" Classes="card" Margin="24,0,24,24" Padding="22">
+              <ContentControl x:Name="PeekHost" ClipToBounds="True" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+            </Border>
+          </Grid>
+
+          <Border x:Name="Ask" IsVisible="False" Background="#80000000" KeyboardNavigation.TabNavigation="Cycle">
+            <Border Classes="card" Width="420" Padding="24" VerticalAlignment="Center">
+              <StackPanel Spacing="16">
+                <TextBlock x:Name="AskTitle" FontSize="18" FontWeight="Bold" TextWrapping="Wrap" />
+                <TextBlock x:Name="AskText" TextWrapping="Wrap" />
+                <UniformGrid Rows="1" ColumnSpacing="8">
+                  <Button x:Name="AskCancel" HorizontalAlignment="Stretch" IsCancel="True" Click="AskNo_Click" />
+                  <Button x:Name="AskOther" HorizontalAlignment="Stretch" Click="AskOther_Click" />
+                  <Button x:Name="AskYes" HorizontalAlignment="Stretch" Click="AskYes_Click" />
+                </UniformGrid>
+              </StackPanel>
+            </Border>
+          </Border>
+
+          <Border x:Name="DropHint" IsVisible="False" IsHitTestVisible="False" Margin="8,0,8,8" CornerRadius="12"
+                  BorderBrush="{DynamicResource AccentFill}" BorderThickness="3" Background="#203584E4" />
+        </Panel>
+      </Grid>
+    </Border>
+
+    <!-- With no system frame, these are the window's resize edges. -->
+    <Panel x:Name="ResizeEdges">
+      <Border Tag="North" Height="5" VerticalAlignment="Top" Background="Transparent" Cursor="SizeNorthSouth" />
+      <Border Tag="South" Height="5" VerticalAlignment="Bottom" Background="Transparent" Cursor="SizeNorthSouth" />
+      <Border Tag="West" Width="5" HorizontalAlignment="Left" Background="Transparent" Cursor="SizeWestEast" />
+      <Border Tag="East" Width="5" HorizontalAlignment="Right" Background="Transparent" Cursor="SizeWestEast" />
+      <Border Tag="NorthWest" Width="12" Height="12" HorizontalAlignment="Left" VerticalAlignment="Top" Background="Transparent" Cursor="TopLeftCorner" />
+      <Border Tag="NorthEast" Width="12" Height="12" HorizontalAlignment="Right" VerticalAlignment="Top" Background="Transparent" Cursor="TopRightCorner" />
+      <Border Tag="SouthWest" Width="12" Height="12" HorizontalAlignment="Left" VerticalAlignment="Bottom" Background="Transparent" Cursor="BottomLeftCorner" />
+      <Border Tag="SouthEast" Width="12" Height="12" HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="Transparent" Cursor="BottomRightCorner" />
+    </Panel>
+  </Panel>
+</Window>
